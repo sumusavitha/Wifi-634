@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nearby WiFi Password Finder</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    background: #f5f5f5;
+  }
+  h1 {
+    text-align: center;
+  }
+  #networks {
+    max-width: 400px;
+    margin: 1rem auto;
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .network {
+    padding: 0.7rem;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+  }
+  .network:last-child {
+    border-bottom: none;
+  }
+  .network strong {
+    display: block;
+    font-size: 1.1rem;
+  }
+  .password {
+    margin-top: 0.5rem;
+    color: #007bff;
+  }
+  #status {
+    text-align: center;
+    margin: 1rem 0;
+    color: #666;
+  }
+  #refreshBtn {
+    display: block;
+    margin: 1rem auto;
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  #refreshBtn:hover {
+    background-color: #0056b3;
+  }
+</style>
+</head>
+<body>
+<h1>Nearby WiFi Password Finder</h1>
+<div id="status">Scanning for nearby WiFi networks...</div>
+<div id="networks"></div>
+<button id="refreshBtn">Refresh Networks</button>
+
+<script>
+// Mock database of WiFi networks and their passwords
+const wifiDatabase = {
+  "CoffeeShop_Wifi": "coffeeshop123",
+  "Library_Guest": "readbooks456",
+  "Airport_Wifi": "flysafe789",
+  "McDonalds_Free_Wifi": "burgers4life",
+  "HomeNetwork": "mypassword"
+};
+
+// Mock function to simulate scanning nearby WiFi networks
+// In real app, this is done via native APIs
+function scanNetworks() {
+  // Simulate random networks nearby (some from wifiDatabase, some unknown)
+  const nearbyNetworks = [
+    "CoffeeShop_Wifi",
+    "Unknown_Network_1",
+    "Library_Guest",
+    "OpenNetwork_123",
+    "McDonalds_Free_Wifi"
+  ];
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve(nearbyNetworks);
+    }, 1500);
+  });
+}
+
+function displayNetworks(networks) {
+  const container = document.getElementById("networks");
+  container.innerHTML = "";
+  if (networks.length === 0) {
+    container.innerHTML = "<p>No nearby WiFi networks found.</p>";
+    return;
+  }
+  networks.forEach(ssid => {
+    // Create div for each network
+    const div = document.createElement("div");
+    div.className = "network";
+    div.innerHTML = `<strong>${ssid}</strong><span class="password" style="display:none;"></span>`;
+    div.addEventListener("click", () => {
+      const pwdSpan = div.querySelector(".password");
+      if (pwdSpan.style.display === "none") {
+        const pwd = wifiDatabase[ssid];
+        if (pwd) {
+          pwdSpan.textContent = `Password: ${pwd}`;
+        } else {
+          pwdSpan.textContent = "Password not found";
+        }
+        pwdSpan.style.display = "block";
+      } else {
+        pwdSpan.style.display = "none";
+      }
+    });
+    container.appendChild(div);
+  });
+}
+
+async function refreshNetworks() {
+  document.getElementById("status").textContent = "Scanning for nearby WiFi networks...";
+  const networks = await scanNetworks();
+  displayNetworks(networks);
+  document.getElementById("status").textContent = `Found ${networks.length} networks`;
+}
+
+document.getElementById("refreshBtn").addEventListener("click", refreshNetworks);
+
+// Initial scan on page load
+refreshNetworks();
+</script>
+</body>
+</html>
